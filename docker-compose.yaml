@@ -1,0 +1,59 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: security-db
+    environment:
+      POSTGRES_DB_FILE: /run/secrets/db_name
+      POSTGRES_USER_FILE: /run/secrets/db_username
+      POSTGRES_PASSWORD_FILE: /run/secrets/db_password
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    secrets:
+      - db_name
+      - db_username
+      - db_password
+    healthcheck:
+      test: [ "CMD-SHELL", "pg_isready -U $$(cat /run/secrets/db_username) -d $$(cat /run/secrets/db_name)" ]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: security-app
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SPRING_PROFILES_ACTIVE: docker
+      SPRING_CONFIG_IMPORT: "configtree:/run/secrets/"
+    ports:
+      - "8443:8443"
+    secrets:
+      - jwt_secret
+      - db_password
+      - db_username
+      - db_name
+      - ssl_keystore_password
+      - ssl_key_password
+
+secrets:
+  jwt_secret:
+    file: ./secrets/jwt_secret.txt
+  db_password:
+    file: ./secrets/db_password.txt
+  db_username:
+    file: ./secrets/db_username.txt
+  db_name:
+    file: ./secrets/db_name.txt
+  ssl_keystore_password:
+    file: ./secrets/ssl_keystore_password.txt
+  ssl_key_password:
+    file: ./secrets/ssl_key_password.txt
+
+volumes:
+  postgres_data:

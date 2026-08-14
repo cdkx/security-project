@@ -1,0 +1,56 @@
+server:
+  port: ${SERVER_PORT:8443}
+  ssl:
+    enabled: true
+    key-store: classpath:keystore.p12
+    key-store-password: ${SSL_KEYSTORE_PASSWORD:12345678}
+    key-store-type: PKCS12
+    key-alias: securityproject
+    key-password: ${SSL_KEY_PASSWORD:12345678}
+
+spring:
+  application:
+    name: security-project
+  config:
+    import: "optional:configtree:/run/secrets/"
+
+  datasource:
+    url: ${DB_URL:jdbc:postgresql://postgres:5432/security_db}  #postgres
+    username: ${DB_USERNAME:security}
+    password: ${DB_PASSWORD:security}
+    driver-class-name: org.postgresql.Driver
+
+  jpa:
+    hibernate:
+      ddl-auto: none
+    show-sql: true
+    properties:
+      hibernate:
+        format_sql: false
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+  liquibase:
+    change-log: classpath:db/changelog/db.changelog-master.yaml
+    enabled: true
+
+jwt:
+  secret: ${jwt_secret:5A7134743777217A25432A46294A404E635266556A586E3272357538782F413F}
+  expiration-access: 3600000
+  expiration-refresh: 604800000
+
+security:
+  max-failed-attempts: 5
+  lock-duration-minutes: 30
+
+logging:
+  level:
+    ru.eremin.securityproject: DEBUG
+    org.springframework:
+      security: DEBUG
+      web.servlet.DispatcherServlet: DEBUG
+      orm.jpa: DEBUG
+
+  file:
+    name: logs/auth-events.log
+  pattern:
+    file: "%d{yyyy-MM-dd HH:mm:ss} [%thread] %-5level %logger{36} - %msg%n"

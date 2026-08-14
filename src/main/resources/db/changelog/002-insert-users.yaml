@@ -1,0 +1,70 @@
+databaseChangeLog:
+  - changeSet:
+      id: 004-insert-default-users
+      author: eremin
+      changes:
+        - insert:
+            tableName: users
+            columns:
+              - column:
+                  name: username
+                  value: superadmin
+              - column:
+                  name: password
+                  value: "$2a$10$yiz3BE.9BrzIb3xuPSPFT.tDLtMVDH9Hh0nTyEtKRZ.OyGDsOmMmm"
+              - column:
+                  name: email
+                  value: superadmin@eremin.ru
+              - column:
+                  name: role
+                  value: SUPER_ADMIN
+              - column:
+                  name: is_account_non_locked
+                  valueBoolean: true
+              - column:
+                  name: failed_attempts
+                  valueNumeric: 0
+
+        - insert:
+            tableName: users
+            columns:
+              - column:
+                  name: username
+                  value: moderator
+              - column:
+                  name: password
+                  value: "$2a$10$yiz3BE.9BrzIb3xuPSPFT.tDLtMVDH9Hh0nTyEtKRZ.OyGDsOmMmm"
+              - column:
+                  name: email
+                  value: moderator@eremin.ru
+              - column:
+                  name: role
+                  value: MODERATOR
+              - column:
+                  name: is_account_non_locked
+                  valueBoolean: true
+              - column:
+                  name: failed_attempts
+                  valueNumeric: 0
+
+        - insert:
+            tableName: users
+            columns:
+              - column:
+                  name: username
+                  value: user
+              - column:
+                  name: password
+                  value: "$2a$10$yiz3BE.9BrzIb3xuPSPFT.tDLtMVDH9Hh0nTyEtKRZ.OyGDsOmMmm"
+              - column:
+                  name: email
+                  value: user@eremin.ru
+              - column:
+                  name: role
+                  value: USER
+              - column:
+                  name: is_account_non_locked
+                  valueBoolean: true
+              - column:
+                  name: failed_attempts
+                  valueNumeric: 0
